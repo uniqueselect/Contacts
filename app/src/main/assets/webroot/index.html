@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0c0f14">
+    <title>Contacts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-viewport">
+        <!-- Clean Minimal Brand Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Contacts</h1>
+                    <p class="brand-subtitle">Private · On Device</p>
+                </div>
+            </div>
+            <span class="header-offline-badge">No Internet</span>
+        </header>
+
+        <!-- Compact Summary Bar (HMR Card Style, Friendly Copy) -->
+        <section class="compact-hero" id="heroCard">
+            <div class="hero-left">
+                <div class="hero-top-row">
+                    <span id="stateIndicator" class="state-pill state-on">READY</span>
+                    <span id="displayTotal" class="hero-ssid">0 Contacts</span>
+                </div>
+                <div class="hero-sub-row">
+                    <span class="chip-fav" id="chipStarred">★ 0 Favorites</span>
+                    <span class="chip-phones" id="chipNumbers">0 With Phone</span>
+                </div>
+            </div>
+            <div class="hero-right">
+                <button id="btnGrantPerm" class="btn-grant-mini" type="button" style="display:none;">Allow Access</button>
+                <div class="master-switch-box" id="favSwitchBox" title="Show Favorites Only">
+                    <label class="master-toggle">
+                        <input type="checkbox" id="favOnlyToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span id="favToggleLabel" class="toggle-status-label">ALL</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zero-Scroll Main Content Area -->
+        <main class="upper-content-area">
+            <!-- TAB 1: Contacts Directory (Controls placed at bottom for easy thumb reach) -->
+            <div id="tab-contacts" class="tab-panel active">
+                <div id="contactsList" class="contacts-list-box">
+                    <div class="empty-state-box">
+                        <div class="empty-glyph">◌</div>
+                        <div class="empty-title">Loading your contacts…</div>
+                    </div>
+                </div>
+
+                <div class="bottom-list-controls">
+                    <div class="filter-strip">
+                        <button class="filter-chip active" data-filter="all" type="button">All</button>
+                        <button class="filter-chip" data-filter="starred" type="button">★ Favorites</button>
+                        <button class="filter-chip" data-filter="phone" type="button">Phone</button>
+                        <button class="filter-chip" data-filter="email" type="button">Email</button>
+                        <span id="filterShowing" class="filter-showing">0 shown</span>
+                    </div>
+
+                    <div class="search-bar-row">
+                        <div class="search-input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input id="searchInput" type="search" class="search-input" placeholder="Search name, number, email…" autocomplete="off">
+                            <button id="btnClearSearch" class="btn-clear-search" type="button" style="display:none;" aria-label="Clear search">×</button>
+                        </div>
+                        <button id="btnQuickNew" class="btn-quick-new" type="button">+ New</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Add / Edit Contact -->
+            <div id="tab-add" class="tab-panel">
+                <form id="contactForm" class="compact-form" onsubmit="return false;" autocomplete="off">
+                    <div class="form-row-2">
+                        <div class="field-wrap flex-1">
+                            <label for="inputFirstName" class="field-label">First Name</label>
+                            <input type="text" id="inputFirstName" class="compact-input" placeholder="e.g. Alex">
+                        </div>
+                        <div class="field-wrap flex-1">
+                            <label for="inputLastName" class="field-label">Last Name</label>
+                            <input type="text" id="inputLastName" class="compact-input" placeholder="e.g. Mercer">
+                        </div>
+                    </div>
+
+                    <div class="form-row-phone">
+                        <div class="field-wrap flex-phone">
+                            <label for="inputPhone" class="field-label">Phone Number</label>
+                            <input type="tel" id="inputPhone" inputmode="tel" class="compact-input" placeholder="+1 555 0199">
+                        </div>
+                        <div class="field-wrap flex-label">
+                            <label for="selectPhoneType" class="field-label">Label</label>
+                            <select id="selectPhoneType" class="compact-select">
+                                <option value="2">Mobile</option>
+                                <option value="1">Home</option>
+                                <option value="3">Work</option>
+                                <option value="12">Main</option>
+                                <option value="7">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field-wrap flex-1">
+                            <label for="inputEmail" class="field-label">Email</label>
+                            <input type="email" id="inputEmail" inputmode="email" class="compact-input" placeholder="name@domain.com">
+                        </div>
+                        <div class="field-wrap flex-1">
+                            <label for="inputCompany" class="field-label">Company</label>
+                            <input type="text" id="inputCompany" class="compact-input" placeholder="Workplace">
+                        </div>
+                    </div>
+
+                    <div class="field-wrap">
+                        <label for="inputNote" class="field-label">Notes</label>
+                        <input type="text" id="inputNote" class="compact-input" placeholder="Optional note…">
+                    </div>
+
+                    <div class="toggles-strip">
+                        <div class="toggle-pill">
+                            <span class="toggle-pill-title">★ Mark as Favorite</span>
+                            <label class="switch-mini">
+                                <input type="checkbox" id="toggleStarred">
+                                <span class="slider-mini"></span>
+                            </label>
+                        </div>
+                        <button type="button" id="btnResetForm" class="btn-pill-reset">Clear</button>
+                    </div>
+
+                    <div class="form-actions-row">
+                        <button type="button" id="btnCancelEdit" class="btn-secondary-compact" style="display:none;">Cancel</button>
+                        <button type="submit" id="btnSaveContact" class="btn-primary-compact flex-1">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-icon-sm">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span id="btnSaveLabel">Save Contact</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3: Backup & Cleanup -->
+            <div id="tab-backup" class="tab-panel">
+                <div class="revert-panel">
+                    <div class="revert-banner">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-revert-badge">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <p class="revert-text-prominent">
+                            Save a backup file of your contacts or import from a .vcf file. Everything stays on your phone.
+                        </p>
+                    </div>
+
+                    <div class="backup-meta-compact">
+                        <div class="meta-item">
+                            <span class="meta-lbl">Total Contacts</span>
+                            <strong id="metaTotalContacts" class="meta-val">0</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-lbl">With Phone</span>
+                            <strong id="metaWithPhone" class="meta-val">0</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-lbl">With Email</span>
+                            <strong id="metaWithEmail" class="meta-val">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="backup-actions-grid">
+                        <button type="button" id="btnExportVcf" class="btn-primary-compact">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon-sm">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Export Contacts (.vcf)</span>
+                        </button>
+                        <div class="backup-two-col">
+                            <button type="button" id="btnImportVcf" class="btn-secondary-compact">
+                                Import (.vcf)
+                            </button>
+                            <button type="button" id="btnScanDuplicates" class="btn-secondary-compact">
+                                Find Duplicates
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Thumb-Reach Dock: Segmented Tabs + Quick Options -->
+        <footer class="bottom-thumb-dock">
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="tab-contacts" id="tabBtnContacts" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Contacts <span id="tabContactCount" class="tab-badge">0</span></span>
+                </button>
+                <button class="tab-btn" data-tab="tab-add" id="tabBtnAdd" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span id="tabAddLabel">Add</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-backup" id="tabBtnBackup" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Backup</span>
+                </button>
+            </nav>
+
+            <div class="bottom-options-bar">
+                <button id="btnTheme" class="bottom-opt-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a9 9 0 1 0 0 18h1.2a2.2 2.2 0 0 0 1.5-3.8 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3c0-4.6-4-8.3-9-8.3Z"></path>
+                        <circle cx="7.5" cy="11" r="1"></circle>
+                        <circle cx="10" cy="7.5" r="1"></circle>
+                        <circle cx="14.5" cy="7.5" r="1"></circle>
+                    </svg>
+                    <span>Theme</span>
+                </button>
+                <button id="btnAbout" class="bottom-opt-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="9.5"></circle>
+                        <path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-.8.7-1.6 1.1-1.6 2.6M12 17.5h.01"></path>
+                    </svg>
+                    <span>About &amp; Support</span>
+                </button>
+                <button id="btnRefresh" class="bottom-opt-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- CONTACT DETAIL MODAL -->
+    <div id="detailModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-center">
+            <div class="modal-card-header">
+                <div class="detail-head-id">
+                    <div id="detailAvatar" class="detail-avatar">A</div>
+                    <div>
+                        <div id="detailName" class="modal-card-title">Contact</div>
+                        <div id="detailCompany" class="detail-sub"></div>
+                    </div>
+                </div>
+                <div class="detail-head-btns">
+                    <button type="button" id="btnDetailStar" class="btn-modal-star" title="Favorite">☆</button>
+                    <button type="button" class="btn-modal-close" data-close="detailModal">×</button>
+                </div>
+            </div>
+            <div id="detailBody" class="modal-card-body"></div>
+            <div class="detail-action-bar">
+                <button type="button" id="btnDetailShare" class="btn-secondary-compact">Share .vcf</button>
+                <button type="button" id="btnDetailEdit" class="btn-secondary-compact">Edit</button>
+                <button type="button" id="btnDetailDelete" class="btn-danger-mini">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME HEX COLOR MODAL (Default Indigo + HEX Input Only) -->
+    <div id="themeModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-center">
+            <div class="modal-card-header">
+                <span class="modal-card-title">Theme Color</span>
+                <button type="button" class="btn-modal-close" data-close="themeModal">×</button>
+            </div>
+            <div class="modal-card-body">
+                <p class="modal-desc">Choose any six-digit HEX color for Contacts.</p>
+                <label class="modal-field-label" for="themeHex">ACCENT COLOR · #RRGGBB</label>
+                <div class="theme-input-row">
+                    <div id="themePreview" class="theme-preview"></div>
+                    <input id="themeHex" class="theme-hex" type="text" value="#7B8CFF" maxlength="7" autocapitalize="characters" spellcheck="false">
+                </div>
+                <div id="themeError" class="field-error"></div>
+            </div>
+            <div class="modal-card-actions">
+                <button type="button" id="btnThemeReset" class="btn-modal-cancel">Default Color</button>
+                <button type="button" id="btnThemeApply" class="btn-modal-save">Apply Color</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT & SUPPORT US MODAL -->
+    <div id="aboutModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-center">
+            <div class="modal-card-header">
+                <div class="about-header-brand">
+                    <span class="about-icon-geek">C</span>
+                    <span class="modal-card-title">About &amp; Support</span>
+                </div>
+                <button type="button" class="btn-modal-close" data-close="aboutModal">×</button>
+            </div>
+            <div class="modal-card-body">
+                <div class="about-hero-box">
+                    <div class="about-hero-title">Contacts <span class="about-ver">v1.2</span></div>
+                    <div class="about-hero-authors">Developer: <strong>Unique Select</strong></div>
+                    <div class="about-hero-tagline">
+                        A clean, private contacts book that stays entirely on your phone with no internet access, no ads, and no cloud sync.
+                    </div>
+                </div>
+
+                <label class="modal-field-label" for="selectCryptoCoin">Support Unique Select:</label>
+                <select id="selectCryptoCoin" class="modal-dropdown">
+                    <option value="btc">Bitcoin (BTC · Native SegWit)</option>
+                    <option value="bnb">BNB Smart Chain (BEP20)</option>
+                    <option value="polygon">Polygon (POL / MATIC)</option>
+                    <option value="ethereum">Ethereum (ERC20)</option>
+                    <option value="usdc">USDC · Ethereum / Polygon / BNB</option>
+                    <option value="usdt">USDT · Ethereum / Polygon / BNB</option>
+                </select>
+
+                <div class="crypto-address-card">
+                    <div class="crypto-coin-badge" id="cryptoBadge">BTC Network (Native SegWit)</div>
+                    <div class="crypto-address-text" id="cryptoAddressDisplay">bc1q7r5hnwsxkz9krrekkwvs0xalapumsjca27su4j</div>
+                    <button type="button" id="btnCopyCryptoAddress" class="btn-copy-crypto">
+                        <span id="copyCryptoLabel">Copy Address</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-card-actions">
+                <button type="button" id="btnVisitRepo" class="btn-modal-cancel">Contacts Repo</button>
+                <button type="button" class="btn-modal-save" data-close="aboutModal">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DUPLICATES MODAL -->
+    <div id="duplicatesModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-center">
+            <div class="modal-card-header">
+                <span class="modal-card-title">Duplicate Contacts</span>
+                <button type="button" class="btn-modal-close" data-close="duplicatesModal">×</button>
+            </div>
+            <div id="duplicatesList" class="modal-card-body"></div>
+            <div class="modal-card-actions">
+                <span></span>
+                <button type="button" class="btn-modal-save" data-close="duplicatesModal">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRM DELETE MODAL -->
+    <div id="confirmModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-center">
+            <div class="modal-card-header">
+                <span class="modal-card-title">Delete Contact</span>
+                <button type="button" class="btn-modal-close" data-close="confirmModal">×</button>
+            </div>
+            <div class="modal-card-body">
+                <p id="confirmMessage" class="modal-desc"></p>
+            </div>
+            <div class="modal-card-actions">
+                <button type="button" class="btn-modal-cancel" data-close="confirmModal">Cancel</button>
+                <button type="button" id="btnConfirmOk" class="btn-danger-mini">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

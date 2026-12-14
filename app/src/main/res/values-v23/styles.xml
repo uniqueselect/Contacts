@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Contacts" parent="@style/Theme.Contacts.Base">
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Contacts.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#7B8CFF</item>
+        <item name="android:windowBackground">#0C0F14</item>
+        <item name="android:statusBarColor">#0C0F14</item>
+        <item name="android:navigationBarColor">#0C0F14</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="Theme.Contacts" parent="@style/Theme.Contacts.Base" />
+</resources>

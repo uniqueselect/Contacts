@@ -1,0 +1,2 @@
+e55f34b36cbc2f5f3025a97352224ddad30547ab0372c48076b064945941d504  releases/v1.2/Unique-Select-Contacts-v1.2.apk
+c442fc94b991ae1081ae5b1ac31c7cb1d58ac22845354f39880b8f854d52102a  releases/v1.2/Unique-Select-Contacts-v1.2-source.zip

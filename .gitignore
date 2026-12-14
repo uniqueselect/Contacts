@@ -1,0 +1,6 @@
+/app/build/
+/.gradle/
+/Unique-Select-Contacts-*.apk
+*.apk.idsig
+!releases/**/*.apk
+!releases/**/*.apk.idsig
